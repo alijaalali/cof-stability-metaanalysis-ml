@@ -1,8 +1,8 @@
 """
 Graphical abstract, Version 2: full-width top INPUT band forking down into two
-wider cards (METHOD left, DISCOVERY right). Alternate structural rhythm to
-Version 1's three-equal-column layout. Same icon/card/measured-text conventions as
-Version 1.
+wider cards (METHOD left, DISCOVERY right). An alternate structural rhythm to
+Version 1's three-equal-column layout, using the same icon/card/measured-text
+conventions as Version 1.
 """
 import matplotlib
 matplotlib.use("Agg")
@@ -48,7 +48,7 @@ def wrap_lines(text, w, fontsize, weight="normal", style="normal"):
     return lines
 
 
-def draw_block_top(text, cx, y_top, w, fontsize, color, weight="normal", style="normal", line_h=0.34):
+def draw_block_top(text, cx, y_top, w, fontsize, color, weight="normal", style="normal", line_h=0.37):
     lines = wrap_lines(text, w, fontsize, weight=weight, style=style)
     y = y_top
     for ln in lines:
@@ -77,9 +77,12 @@ def rounded_card(x, y, w, h, color):
     return header_h
 
 
-def header_title(x, w, y_top, header_h, title, color, fontsize=15.5):
+def header_title(x, w, y_top, header_h, title, color, fontsize=16.5):
+    fs = fontsize
+    while text_width_data(title, fs, weight="bold") > w - 0.3 and fs > 11:
+        fs -= 0.5
     ax.text(x + w / 2, y_top - header_h / 2, title, ha="center", va="center",
-            fontsize=fontsize, color="white", weight="bold", zorder=5)
+            fontsize=fs, color="white", weight="bold", zorder=5)
 
 
 def divider_v(x, y0, y1, color="#cbd5e0"):
@@ -143,6 +146,20 @@ def bars_icon(cx, cy_base, w, h, color, values):
             color=color, linewidth=1.2, zorder=7)
 
 
+def network_icon(cx, cy, w, h, color):
+    left_x, right_x = cx - w / 2, cx + w / 2
+    left_ys = [cy - h / 2, cy, cy + h / 2]
+    right_ys = [cy - h / 3, cy + h / 3]
+    for ly in left_ys:
+        for ry in right_ys:
+            ax.plot([left_x, right_x], [ly, ry], color=color, linewidth=1.0,
+                    alpha=0.65, zorder=6)
+    for ly in left_ys:
+        ax.add_patch(Circle((left_x, ly), 0.08, facecolor=color, edgecolor="none", zorder=7))
+    for ry in right_ys:
+        ax.add_patch(Circle((right_x, ry), 0.08, facecolor=color, edgecolor="none", zorder=7))
+
+
 def badge(cx, cy, r, color, symbol):
     circ = Circle((cx, cy), r, facecolor=color, edgecolor="white", linewidth=1.5, zorder=8)
     ax.add_patch(circ)
@@ -160,28 +177,28 @@ def badge(cx, cy, r, color, symbol):
 # ---------------- Top band: INPUT ----------------
 band_x, band_y, band_w, band_h = 0.45, 10.1, 18.1, 4.3
 hh = rounded_card(band_x, band_y, band_w, band_h, INPUT_C)
-header_title(band_x, band_w, band_y + band_h, hh, "LITERATURE INPUT -- 74 PAPERS, 539 STABILITY-TEST RECORDS", INPUT_C, fontsize=15)
+header_title(band_x, band_w, band_y + band_h, hh, "LITERATURE INPUT -- 74 PAPERS, 539 STABILITY-TEST RECORDS", INPUT_C, fontsize=16)
 
 sub_w = band_w / 3
 sub_centers = [band_x + sub_w * (i + 0.5) for i in range(3)]
 for i in (1, 2):
     divider_v(band_x + sub_w * i, band_y + 0.3, band_y + band_h - hh - 0.2)
 
-top_y = band_y + band_h - hh - 0.35
-lattice_icon(sub_centers[0], top_y - 0.55, 0.38, INPUT_C)
+top_y = band_y + band_h - hh - 0.4
+lattice_icon(sub_centers[0], top_y - 0.58, 0.4, INPUT_C)
 draw_block_top("14 linkage-chemistry families: imine, keto-enamine, olefin, "
                "thiazole/oxazole, boronate ester, hydrazone and more",
-               sub_centers[0], top_y - 1.05, sub_w - 0.7, 10.3, DARK)
+               sub_centers[0], top_y - 1.4, sub_w - 0.7, 11, DARK)
 
-magnifier_icon(sub_centers[1], top_y - 0.55, 0.32, INPUT_C)
+magnifier_icon(sub_centers[1], top_y - 0.58, 0.34, INPUT_C)
 draw_block_top("acid, base, water, organic solvent, humidity and redox "
                "exposure tests, taken directly from each paper's own text",
-               sub_centers[1], top_y - 1.05, sub_w - 0.7, 10.3, DARK)
+               sub_centers[1], top_y - 1.4, sub_w - 0.7, 11, DARK)
 
-grid_icon(sub_centers[2], top_y - 0.55, 1.3, 0.55, INPUT_C)
+grid_icon(sub_centers[2], top_y - 0.58, 1.3, 0.55, INPUT_C)
 draw_block_top("161 named COF/materials, 22 same-study linkage-conversion "
                "groups re-measured before and after", sub_centers[2],
-               top_y - 1.05, sub_w - 0.7, 10.3, DARK)
+               top_y - 1.4, sub_w - 0.7, 11, DARK)
 
 # ---------------- Fork arrows ----------------
 fork_top_y = band_y - 0.05
@@ -199,27 +216,29 @@ lx, ly = 0.45, lower_top_y - lh
 hh = rounded_card(lx, ly, lw, lh, METHOD_C)
 header_title(lx, lw, ly + lh, hh, "FOUR INDEPENDENT TESTS", METHOD_C)
 cxl = lx + lw / 2
-y = ly + lh - hh - 0.55
-balance_icon(cxl, y - 0.45, 1.5, METHOD_C)
-y -= 1.1
+y = ly + lh - hh - 0.5
+balance_icon(cxl - 0.7, y - 0.4, 1.0, METHOD_C)
+network_icon(cxl + 0.85, y - 0.4, 0.95, 0.55, METHOD_C)
+y -= 1.05
 y = draw_block_top("same-study matched pairs: measure, convert the linkage, "
                     "re-measure under the identical condition", cxl, y, lw - 1.0,
-                    12, DARK, weight="bold") - 0.25
+                    12.5, DARK, weight="bold") - 0.26
 divider_h(lx, lw, y)
-y -= 0.35
+y -= 0.3
 # two-per-row pack
 col_w = (lw - 1.2) / 2
 left_col_cx = lx + 0.6 + col_w / 2
 right_col_cx = lx + 0.6 + col_w + 0.4 + col_w / 2
 y1 = draw_block_top("multivariate model controlling for severity and medium together",
-                     left_col_cx, y, col_w, 10, DARK)
-y2 = draw_block_top("logistic regression, random forest and gradient boosting classifiers",
-                     right_col_cx, y, col_w, 10, DARK)
-y = min(y1, y2) - 0.3
+                     left_col_cx, y, col_w, 10.5, DARK)
+y2 = draw_block_top("fifteen ML classifiers, from logistic regression and random "
+                     "forest to SVM and neural networks",
+                     right_col_cx, y, col_w, 10.5, DARK)
+y = min(y1, y2) - 0.25
 divider_h(lx, lw, y)
-y -= 0.35
-y1 = draw_block_top("time-to-failure (survival) analysis across families", left_col_cx, y, col_w, 10, DARK)
-y2 = draw_block_top("full-medium, dose-response and publication-bias checks", right_col_cx, y, col_w, 10, DARK)
+y -= 0.3
+y1 = draw_block_top("time-to-failure (survival) analysis across families", left_col_cx, y, col_w, 10.5, DARK)
+y2 = draw_block_top("full-medium, dose-response and publication-bias checks", right_col_cx, y, col_w, 10.5, DARK)
 
 # ---------------- Lower-right card: DISCOVERY ----------------
 rw, rh = 8.6, 7.3
@@ -231,18 +250,19 @@ y = ry_ + rh - hh - 0.5
 badge(rx + 1.0, y - 0.5, 0.36, DISC_C, "check")
 y = draw_block_top("olefin, thiazole-family, imide and quinoline linkages confirmed "
                     "more stable than imine by all three independent methods",
-                    cxr + 0.35, y, rw - 2.1, 11, DARK, weight="bold") - 0.3
+                    cxr + 0.35, y, rw - 2.1, 11.5, DARK, weight="bold") - 0.3
 divider_h(rx, rw, y)
-y -= 0.45
+y -= 0.4
 bars_icon(rx + 1.0, y - 0.8, 1.0, 0.75, DISC_C, [0.35, 0.95, 0.55, 0.8])
-y = draw_block_top("AUC rises from 0.60 to 0.78 once linkage chemistry is given to the model",
-                    cxr + 0.35, y, rw - 2.1, 11, DARK) - 0.35
+y = draw_block_top("AUC rises to 0.64-0.79 (from 0.50-0.64 chemistry-blind) "
+                    "across all 15 classifiers tested",
+                    cxr + 0.35, y, rw - 2.1, 11.5, DARK) - 0.32
 divider_h(rx, rw, y)
-y -= 0.45
+y -= 0.4
 badge(rx + 1.0, y - 0.7, 0.36, "#c53030", "cross")
 draw_block_top("only 34% of papers report a number a reader could check; "
                "independent-lab replication essentially does not exist",
-               cxr + 0.35, y, rw - 2.1, 11, DARK)
+               cxr + 0.35, y, rw - 2.1, 11.5, DARK)
 
 # ---------------- bottom headline ribbon ----------------
 ribbon_y, ribbon_h = 0.25, 1.15
@@ -253,12 +273,12 @@ ax.add_patch(FancyBboxPatch((0.45, ribbon_y), ribbon_w, ribbon_h,
 ribbon_lines = wrap_lines(
     "COF stability claims mostly hold up under real scrutiny, but the evidence behind "
     "them is far thinner than the literature assumes",
-    ribbon_w - 0.8, 13.5, weight="bold")
-ry2 = ribbon_y + ribbon_h / 2 + (len(ribbon_lines) - 1) * 0.21
+    ribbon_w - 0.8, 14.5, weight="bold")
+ry2 = ribbon_y + ribbon_h / 2 + (len(ribbon_lines) - 1) * 0.23
 for ln in ribbon_lines:
-    ax.text(9.5, ry2, ln, ha="center", va="center", fontsize=13.5, color="white",
+    ax.text(9.5, ry2, ln, ha="center", va="center", fontsize=14.5, color="white",
             weight="bold", zorder=13)
-    ry2 -= 0.42
+    ry2 -= 0.46
 
 # outer frame
 ax.add_patch(Rectangle((0.08, 0.08), 18.84, 14.44, fill=False,

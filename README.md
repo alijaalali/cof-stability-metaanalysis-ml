@@ -100,6 +100,26 @@ the repository root (run scripts from this directory, not from inside `scripts/`
     two alternate graphical-abstract layouts.
 32. `32_si_table_ml_full_results.py` -- builds a supplementary table of the full
     grouped-CV results (both feature sets) for all fifteen classifier families.
+33. `33_comprehensive_ml_diagnostics.py` -- a second, independently-refit grouped-CV
+    pass (20 repeats) that keeps every individual held-out predicted probability,
+    not just the aggregate statistics from step 7: design-matrix leverage (hat
+    values) for an applicability-domain check, a comprehensive error-metric battery
+    on (predicted probability, label) pairs, a per-linkage-family error breakdown,
+    Taylor-diagram summary statistics for all fifteen models, and SHAP values for
+    the Random Forest model on one representative held-out split.
+34. `34_fig_parity_plot.py` -- predicted-probability-vs-true-label figure, in-sample
+    vs. held-out, for the model with the lowest held-out MAE.
+35. `35_fig_williams_leverage.py` -- Williams-plot applicability-domain diagnostic
+    (leverage vs. standardized residual), colored by linkage family.
+36. `36_fig_taylor_diagram.py` -- Taylor diagram (correlation and standard
+    deviation of held-out predictions vs. the true label) for all fifteen models.
+37. `37_fig_family_error_breakdown.py` -- held-out prediction error by linkage
+    family, for the model from step 33.
+38. `38_fig_shap_summary.py` -- SHAP feature-attribution summary figure for the
+    Random Forest model.
+39. `39_si_table_error_metrics.py` -- builds supplementary tables of the full
+    error-metric battery (scale-dependent, percentage/relative, and
+    goodness-of-fit metrics) for all fifteen classifier families.
 
 Each `fig*.py` / figure-building script writes PNGs to a local `figures/` directory
 (created on first run); rendered figures are not distributed in this repository.
@@ -119,4 +139,4 @@ Each analysis script writes its numeric results to a JSON or CSV file under `dat
 
 ## Requirements
 
-Python 3.10+; pandas, numpy, scipy, statsmodels, scikit-learn, matplotlib, requests.
+Python 3.10+; pandas, numpy, scipy, statsmodels, scikit-learn, matplotlib, requests, shap.

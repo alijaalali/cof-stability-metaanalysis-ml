@@ -1,8 +1,8 @@
 """
 Graphical abstract, Version 1: three-equal-column INPUT / METHOD / DISCOVERY layout.
-Uses real icon primitives (not boxes-and-arrows), rounded cards with a drop shadow,
-a coherent per-section palette, measured (not guessed) text widths/heights via a
-top-down cascade, dark near-black text, no citations, a bold bottom headline
+Built with real icon primitives (not boxes-and-arrows), rounded cards with a drop
+shadow, a coherent per-section palette, measured (not guessed) text widths/heights
+via a top-down cascade, dark near-black text, no citations, a bold bottom headline
 ribbon, and a black outer frame.
 """
 import matplotlib
@@ -49,7 +49,7 @@ def wrap_lines(text, w, fontsize, weight="normal", style="normal"):
     return lines
 
 
-def draw_block_top(text, cx, y_top, w, fontsize, color, weight="normal", style="normal", line_h=0.36):
+def draw_block_top(text, cx, y_top, w, fontsize, color, weight="normal", style="normal", line_h=0.37):
     """Draw text centered horizontally, starting at y_top and growing downward. Returns new y (bottom)."""
     lines = wrap_lines(text, w, fontsize, weight=weight, style=style)
     y = y_top
@@ -79,9 +79,12 @@ def rounded_card(x, y, w, h, color):
     return header_h
 
 
-def header_title(x, w, y_top, header_h, title, color):
+def header_title(x, w, y_top, header_h, title, color, fontsize=17):
+    fs = fontsize
+    while text_width_data(title, fs, weight="bold") > w - 0.3 and fs > 11:
+        fs -= 0.5
     ax.text(x + w / 2, y_top - header_h / 2, title, ha="center", va="center",
-            fontsize=16, color="white", weight="bold", zorder=5)
+            fontsize=fs, color="white", weight="bold", zorder=5)
 
 
 def divider(x, w, y):
@@ -132,6 +135,20 @@ def bars_icon(cx, cy_base, w, h, color, values):
             color=color, linewidth=1.3, zorder=7)
 
 
+def network_icon(cx, cy, w, h, color):
+    left_x, right_x = cx - w / 2, cx + w / 2
+    left_ys = [cy - h / 2, cy, cy + h / 2]
+    right_ys = [cy - h / 3, cy + h / 3]
+    for ly in left_ys:
+        for ry in right_ys:
+            ax.plot([left_x, right_x], [ly, ry], color=color, linewidth=1.0,
+                    alpha=0.65, zorder=6)
+    for ly in left_ys:
+        ax.add_patch(Circle((left_x, ly), 0.085, facecolor=color, edgecolor="none", zorder=7))
+    for ry in right_ys:
+        ax.add_patch(Circle((right_x, ry), 0.085, facecolor=color, edgecolor="none", zorder=7))
+
+
 def badge(cx, cy, r, color, symbol):
     circ = Circle((cx, cy), r, facecolor=color, edgecolor="white", linewidth=1.6, zorder=8)
     ax.add_patch(circ)
@@ -147,7 +164,7 @@ def badge(cx, cy, r, color, symbol):
 
 
 # ---- three panels ----
-panel_w, panel_h, gap = 5.7, 9.0, 0.95
+panel_w, panel_h, gap = 5.7, 9.2, 0.95
 y0 = 1.75
 xs = [0.45, 0.45 + panel_w + gap, 0.45 + 2 * (panel_w + gap)]
 inner_w = panel_w - 0.8
@@ -160,39 +177,41 @@ y = y0 + panel_h - hh - 0.55
 lattice_icon(cx0, y - 0.55, 0.42, INPUT_C)
 y -= 1.35
 y = draw_block_top("74 compiled papers, 539 stability-test records", cx0, y, inner_w,
-                    12.5, DARK, weight="bold") - 0.25
+                    13, DARK, weight="bold") - 0.26
 divider(xs[0], panel_w, y)
-y -= 0.35
+y -= 0.32
 y = draw_block_top("14 linkage-chemistry families, including imine, keto-enamine, olefin, "
-                    "thiazole/oxazole, boronate ester and hydrazone", cx0, y, inner_w, 11, DARK) - 0.25
+                    "thiazole/oxazole, boronate ester and hydrazone", cx0, y, inner_w, 11.5, DARK) - 0.26
 divider(xs[0], panel_w, y)
-y -= 0.5
+y -= 0.45
 magnifier_icon(xs[0] + 0.85, y - 0.25, 0.26, INPUT_C)
 y = draw_block_top("acid, base, water, solvent, humidity and redox exposure tests, "
                     "extracted directly from each paper's own text", cx0 + 0.3, y, inner_w - 1.4,
-                    10.5, DARK)
+                    11, DARK)
 
 # ---------------- Panel 2: FOUR INDEPENDENT TESTS ----------------
 hh = rounded_card(xs[1], y0, panel_w, panel_h, METHOD_C)
 header_title(xs[1], panel_w, y0 + panel_h, hh, "FOUR INDEPENDENT TESTS", METHOD_C)
 cx1 = xs[1] + panel_w / 2
-y = y0 + panel_h - hh - 0.55
-balance_icon(cx1, y - 0.45, 1.4, METHOD_C)
-y -= 1.15
+y = y0 + panel_h - hh - 0.5
+balance_icon(cx1 - 0.55, y - 0.4, 1.0, METHOD_C)
+network_icon(cx1 + 0.75, y - 0.4, 0.95, 0.55, METHOD_C)
+y -= 1.05
 y = draw_block_top("same-study matched pairs: measure, convert the linkage, "
                     "re-measure under the identical condition", cx1, y, inner_w,
-                    11.5, DARK, weight="bold") - 0.25
+                    12, DARK, weight="bold") - 0.26
 divider(xs[1], panel_w, y)
-y -= 0.35
+y -= 0.32
 y = draw_block_top("a multivariate model controlling for test severity and medium together",
-                    cx1, y, inner_w, 10.5, DARK) - 0.2
-y = draw_block_top("logistic regression, random forest, and gradient boosting classifiers",
-                    cx1, y, inner_w, 10.5, DARK) - 0.2
+                    cx1, y, inner_w, 10.8, DARK) - 0.2
+y = draw_block_top("fifteen machine-learning classifiers, from logistic regression "
+                    "and random forest to support vector machines and neural networks",
+                    cx1, y, inner_w, 10.8, DARK) - 0.2
 y = draw_block_top("a pooled time-to-reported-failure (survival) analysis across families",
-                    cx1, y, inner_w, 10.5, DARK) - 0.25
+                    cx1, y, inner_w, 10.8, DARK) - 0.22
 divider(xs[1], panel_w, y)
-y -= 0.35
-draw_block_top("plus robustness checks across all test media, dose-response, and publication bias",
+y -= 0.28
+draw_block_top("plus robustness checks: test media, dose-response, publication bias",
                cx1, y, inner_w, 9.5, DARK, style="italic")
 
 # ---------------- Panel 3: WHAT HOLDS UP ----------------
@@ -203,18 +222,19 @@ y = y0 + panel_h - hh - 0.55
 badge(xs[2] + 0.85, y - 0.55, 0.36, DISC_C, "check")
 y = draw_block_top("olefin, thiazole-family, imide and quinoline linkages confirmed "
                     "more stable than imine by all three independent methods",
-                    cx2 + 0.25, y, inner_w - 1.3, 10.5, DARK, weight="bold") - 0.3
+                    cx2 + 0.25, y, inner_w - 1.3, 11, DARK, weight="bold") - 0.3
 divider(xs[2], panel_w, y)
-y -= 0.5
+y -= 0.45
 bars_icon(xs[2] + 0.85, y - 0.95, 1.0, 0.85, DISC_C, [0.35, 0.95, 0.55, 0.8])
-y = draw_block_top("AUC rises from 0.60 to 0.78 once linkage chemistry is given to the model",
-                    cx2 + 0.25, y, inner_w - 1.3, 10.5, DARK) - 0.4
+y = draw_block_top("AUC rises to 0.64-0.79 (from 0.50-0.64 chemistry-blind) "
+                    "across all 15 classifiers tested",
+                    cx2 + 0.25, y, inner_w - 1.3, 11, DARK) - 0.38
 divider(xs[2], panel_w, y)
-y -= 0.5
+y -= 0.45
 badge(xs[2] + 0.85, y - 0.85, 0.36, "#c53030", "cross")
 draw_block_top("only 34% of papers ever report a number a reader could check, and "
                "independent-lab replication essentially does not exist",
-               cx2 + 0.25, y, inner_w - 1.3, 10.5, DARK)
+               cx2 + 0.25, y, inner_w - 1.3, 11, DARK)
 
 # flow arrows between panels
 for xa in (xs[0] + panel_w, xs[1] + panel_w):
@@ -223,7 +243,7 @@ for xa in (xs[0] + panel_w, xs[1] + panel_w):
                                  shrinkA=0, shrinkB=0), zorder=11)
 
 # bottom headline ribbon
-ribbon_y, ribbon_h = 0.25, 1.15
+ribbon_y, ribbon_h = 0.25, 1.25
 ribbon_w = 18.1
 ax.add_patch(FancyBboxPatch((0.45, ribbon_y), ribbon_w, ribbon_h,
                              boxstyle="round,pad=0,rounding_size=0.18",
@@ -231,12 +251,12 @@ ax.add_patch(FancyBboxPatch((0.45, ribbon_y), ribbon_w, ribbon_h,
 ribbon_lines = wrap_lines(
     "COF stability claims mostly hold up under real scrutiny, but the evidence behind "
     "them is far thinner than the literature assumes",
-    ribbon_w - 0.8, 13.5, weight="bold")
-ry = ribbon_y + ribbon_h / 2 + (len(ribbon_lines) - 1) * 0.21
+    ribbon_w - 0.8, 14.5, weight="bold")
+ry = ribbon_y + ribbon_h / 2 + (len(ribbon_lines) - 1) * 0.23
 for ln in ribbon_lines:
-    ax.text(9.5, ry, ln, ha="center", va="center", fontsize=13.5, color="white",
+    ax.text(9.5, ry, ln, ha="center", va="center", fontsize=14.5, color="white",
             weight="bold", zorder=13)
-    ry -= 0.42
+    ry -= 0.46
 
 # outer frame
 ax.add_patch(Rectangle((0.08, 0.08), 19.74, 11.24, fill=False,
