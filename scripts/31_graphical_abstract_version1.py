@@ -18,8 +18,8 @@ DISC_C = "#276749"
 RIBBON_C = "#1a202c"
 CARD_BG = "#f7fafc"
 
-fig, ax = plt.subplots(figsize=(14.5, 8.6))
-ax.set_xlim(0, 19)
+fig, ax = plt.subplots(figsize=(15.1, 8.6))
+ax.set_xlim(0, 19.9)
 ax.set_ylim(0, 11.4)
 ax.axis("off")
 
@@ -239,7 +239,7 @@ for ln in ribbon_lines:
     ry -= 0.42
 
 # outer frame
-ax.add_patch(Rectangle((0.08, 0.08), 18.84, 11.24, fill=False,
+ax.add_patch(Rectangle((0.08, 0.08), 19.74, 11.24, fill=False,
                         edgecolor="black", linewidth=1.6, zorder=1000))
 
 fig.savefig("figures/graphical_abstract_Version1.png", dpi=280, bbox_inches="tight")
