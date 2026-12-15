@@ -1,10 +1,14 @@
 """
-Figure 5 (main text): two-panel ML-predictive view of chemistry-dependence.
-(a) Chemistry's added predictive value (AUC, full vs. condition-only model), by model
-    family -- a genuinely different question from Figures 2/3 (both correlational or
-    controlled-coefficient views): does chemistry help a model PREDICT the outcome, not
-    just correlate with it after the fact.
-(b) Block-level permutation importance -- which factor the best model actually leans on.
+Figure (main text): predictive view of chemistry-dependence, across the full
+fifteen-model benchmark.
+(a) Chemistry's added predictive value (AUC, full vs. condition-only model), one row
+    per model family, sorted by the full-model AUC -- a genuinely different question
+    from the matched-pair and GEE-forest figures (both correlational or controlled-
+    coefficient views): does chemistry help a model PREDICT the outcome, not just
+    correlate with it after the fact, and is that true for every model family tested,
+    not just a hand-picked one.
+(b) Block-level permutation importance -- which factor the Random Forest model
+    actually leans on.
 """
 import json
 
@@ -13,38 +17,38 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-d = json.load(open("data/ml_classifier_feature_importance.json"))
+d = json.load(open("data/finding6_ml_classifier.json"))
 res = d["grouped_cv_results"]
+labels = d["model_labels"]
+models = d["model_names"]
 
-models = ["logreg", "rf", "gbm"]
-model_labels = {"logreg": "Logistic\nregression", "rf": "Random\nForest", "gbm": "Gradient\nBoosting"}
+order = sorted(models, key=lambda m: res[f"full_{m}"]["auc_mean"])
 
-fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.6))
+fig, axes = plt.subplots(1, 2, figsize=(12.5, 7.6), gridspec_kw={"width_ratios": [1.5, 1]})
 
 ax = axes[0]
-x = np.arange(len(models))
-w = 0.35
-full_auc = [res[f"full_{m}"]["auc_mean"] for m in models]
-full_lo = [res[f"full_{m}"]["auc_ci"][0] for m in models]
-full_hi = [res[f"full_{m}"]["auc_ci"][1] for m in models]
-blind_auc = [res[f"blind_{m}"]["auc_mean"] for m in models]
-blind_lo = [res[f"blind_{m}"]["auc_ci"][0] for m in models]
-blind_hi = [res[f"blind_{m}"]["auc_ci"][1] for m in models]
+y = np.arange(len(order))
+full_auc = np.array([res[f"full_{m}"]["auc_mean"] for m in order])
+full_lo = np.array([res[f"full_{m}"]["auc_ci"][0] for m in order])
+full_hi = np.array([res[f"full_{m}"]["auc_ci"][1] for m in order])
+blind_auc = np.array([res[f"blind_{m}"]["auc_mean"] for m in order])
+blind_lo = np.array([res[f"blind_{m}"]["auc_ci"][0] for m in order])
+blind_hi = np.array([res[f"blind_{m}"]["auc_ci"][1] for m in order])
 
-full_err = [np.array(full_auc) - np.array(full_lo), np.array(full_hi) - np.array(full_auc)]
-blind_err = [np.array(blind_auc) - np.array(blind_lo), np.array(blind_hi) - np.array(blind_auc)]
-
-ax.bar(x - w / 2, full_auc, width=w, yerr=full_err, capsize=4, color="#2f855a",
-       label="condition + chemistry", edgecolor="black", linewidth=0.6)
-ax.bar(x + w / 2, blind_auc, width=w, yerr=blind_err, capsize=4, color="#a0aec0",
-       label="condition only (chemistry-blind)", edgecolor="black", linewidth=0.6)
-ax.axhline(0.5, color="#1a202c", linestyle="--", linewidth=1.0, label="chance")
-ax.set_xticks(x)
-ax.set_xticklabels([model_labels[m] for m in models], fontsize=10)
-ax.set_ylabel("Grouped-CV ROC-AUC\n(200 repeats, 95% CI)", fontsize=10.5)
-ax.set_ylim(0.4, 0.95)
-ax.set_title("(a) Chemistry's added predictive value", fontsize=11.5)
-ax.legend(fontsize=8.5, loc="upper right")
+off = 0.17
+ax.errorbar(full_auc, y + off, xerr=[full_auc - full_lo, full_hi - full_auc],
+            fmt="o", color="#2f855a", ecolor="#2f855a", elinewidth=1.6, capsize=3,
+            markersize=6, label="condition + chemistry")
+ax.errorbar(blind_auc, y - off, xerr=[blind_auc - blind_lo, blind_hi - blind_auc],
+            fmt="o", color="#a0aec0", ecolor="#a0aec0", elinewidth=1.6, capsize=3,
+            markersize=6, label="condition only (chemistry-blind)")
+ax.axvline(0.5, color="#1a202c", linestyle="--", linewidth=1.0, label="chance")
+ax.set_yticks(y)
+ax.set_yticklabels([labels[m] for m in order], fontsize=10)
+ax.set_xlabel("Grouped-CV ROC-AUC\n(100 repeats, 95% CI)", fontsize=10.5)
+ax.set_xlim(0.35, 1.0)
+ax.set_title("(a) Chemistry's added predictive value, all 15 model families", fontsize=11.5)
+ax.legend(fontsize=8.5, loc="lower right")
 for spine in ["top", "right"]:
     ax.spines[spine].set_visible(False)
 

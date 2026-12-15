@@ -14,11 +14,13 @@ Four largely independent analytical lenses are applied to the chemistry-dependen
 question: (1) same-study, identical-condition before/after matched pairs where a paper
 itself converts one linkage chemistry into another; (2) a multivariate model
 controlling for test severity and medium simultaneously; (3) grouped (by-paper)
-cross-validated machine-learning classifiers testing whether chemistry adds real
-predictive signal beyond test condition; and (4) a pooled time-to-reported-failure
-(survival) analysis. These are cross-checked against meta-analysis diagnostics
-(reporting-completeness audit, funnel plot / Egger's test for publication bias,
-leave-one-paper-out and leave-one-group-out robustness checks).
+cross-validated machine-learning classifiers, spanning fifteen model families
+(linear, margin-based, instance-based, probabilistic, tree, ensemble, and
+neural-network), testing whether chemistry adds real predictive signal beyond test
+condition; and (4) a pooled time-to-reported-failure (survival) analysis. These are
+cross-checked against meta-analysis diagnostics (reporting-completeness audit, funnel
+plot / Egger's test for publication bias, leave-one-paper-out and
+leave-one-group-out robustness checks).
 
 ## Pipeline
 
@@ -44,9 +46,13 @@ the repository root (run scripts from this directory, not from inside `scripts/`
    on linkage family, severity, and medium together, with a paper-level
    cluster-bootstrap CI and a between-paper variance share (ICC analog).
 7. `07_ml_classifier_feature_importance.py` -- grouped (by-paper) cross-validated
-   classifiers (logistic regression, Random Forest, Gradient Boosting) testing how
-   much adding linkage chemistry improves prediction of reported stability beyond
-   test condition alone, plus block-level permutation importance.
+   classifiers spanning fifteen model families (logistic regression, ridge
+   classification, linear/RBF support vector machines, k-nearest neighbors, Gaussian
+   naive Bayes, decision tree, Random Forest, Extra Trees, Gradient Boosting,
+   histogram-based gradient boosting, AdaBoost, bagging, a multilayer perceptron, and
+   linear discriminant analysis) testing how much adding linkage chemistry improves
+   prediction of reported stability beyond test condition alone, plus block-level
+   permutation importance.
 8. `08_survival_time_to_failure.py` -- pooled-literature Kaplan-Meier time-to-
    reported-failure curves by linkage family, with a log-rank test and paper-level
    cluster-bootstrap CIs on median survival.
@@ -81,9 +87,9 @@ the repository root (run scripts from this directory, not from inside `scripts/`
     structure (standalone claims vs. same-study before/after records).
 24. `24_funnel_plot_analysis.py` -- funnel-plot/Egger's-test publication-bias
     diagnostic.
-25. `25_ml_classifier_loo_robustness.py` -- leave-one-paper-out robustness check on
-    the ML chemistry-added-value result (long-running; best submitted as a batch
-    job).
+25. `25_ml_classifier_loo_robustness.py` -- leave-one-paper-out robustness check,
+    across all fifteen model families, on the ML chemistry-added-value result
+    (long-running; best submitted as a batch job).
 26. `26_fig8_medium_family_heatmap.py` -- all-media family heatmap figure.
 27. `27_fig9_dose_response.py` -- dose-response figure.
 28. `28_fig10_conversion_flow.py` -- linkage-conversion flow diagram.
@@ -92,6 +98,8 @@ the repository root (run scripts from this directory, not from inside `scripts/`
 30. `30_fig12_funnel_plot.py` -- funnel-plot figure.
 31. `31_graphical_abstract_version1.py`, `31b_graphical_abstract_version2.py` --
     two alternate graphical-abstract layouts.
+32. `32_si_table_ml_full_results.py` -- builds a supplementary table of the full
+    grouped-CV results (both feature sets) for all fifteen classifier families.
 
 Each `fig*.py` / figure-building script writes PNGs to a local `figures/` directory
 (created on first run); rendered figures are not distributed in this repository.

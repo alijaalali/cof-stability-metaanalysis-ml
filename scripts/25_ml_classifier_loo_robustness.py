@@ -1,36 +1,51 @@
 """
-Robustness check on the ML chemistry-added-value result: does any single paper drive
-the chemistry-added-value AUC delta (the ~+0.15-0.16 lift from adding
-linkage_family)? Leave-one-paper-out jackknife, same spirit as the matched-pair
-jackknife in 09_independence_robustness_checks.py, applied here to the predictive
-modeling result in 07_ml_classifier_feature_importance.py instead. For each of the
-74 contributing papers, its records are removed ENTIRELY (not just held out of one
-test fold) and the grouped-CV delta-AUC is recomputed on the remaining 73 papers'
-data, for all three model families. Reduced to 30 CV repeats per leave-one-out refit
-(the main result already used 100 repeats on the full data; this check only needs to
-see whether the delta-AUC range shifts substantially, not a fresh headline number).
-This is a long-running job (74 papers x 30 repeats x 2 feature sets x 3 models is
-real sustained computation) and is best submitted as a batch job rather than run
-interactively.
+Robustness check: does any single paper drive the chemistry-added-value AUC delta
+seen across the full fifteen-model benchmark? Leave-one-paper-out jackknife: for
+each of the 74 contributing papers, its records are removed ENTIRELY (not just held
+out of one test fold) and the grouped-CV delta-AUC is recomputed on the remaining 73
+papers' data, for all fifteen model families. Reduced to 10 CV repeats per leave-one-
+out refit (the main benchmark already used 100 repeats on the full data; this check
+only needs to see whether the delta-AUC range shifts substantially, not a fresh
+headline number).
 """
 import json
 import warnings
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
-from sklearn.linear_model import LogisticRegression
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+from sklearn.ensemble import (
+    AdaBoostClassifier,
+    BaggingClassifier,
+    ExtraTreesClassifier,
+    GradientBoostingClassifier,
+    HistGradientBoostingClassifier,
+    RandomForestClassifier,
+)
+from sklearn.linear_model import LogisticRegression, RidgeClassifier
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import GroupShuffleSplit
+from sklearn.naive_bayes import GaussianNB
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.svm import SVC
+from sklearn.tree import DecisionTreeClassifier
 from sklearn.compose import ColumnTransformer
 
 warnings.filterwarnings("ignore")
 RNG_SEED = 26260
-N_SPLITS_LOO = 30
+N_SPLITS_LOO = 10
 
-df = pd.read_csv("data/cof_stability_clean.csv")
+MODEL_NAMES = [
+    "logreg", "ridge", "svm_linear", "svm_rbf", "knn", "nb", "dtree",
+    "rf", "extratrees", "gbm", "histgbm", "adaboost", "bagging", "mlp", "lda",
+]
+
+df = pd.read_csv(
+    "data/cof_stability_clean.csv"
+)
 work = df.copy()
 work["fully_stable"] = (work.binary_stable == 1.0).astype(int)
 
@@ -63,29 +78,55 @@ NUM_CONDITION = ["duration_days_log", "temperature_C_num", "temp_missing", "dura
 CAT_CHEMISTRY = ["linkage_family"]
 
 
+def make_classifier(model_name):
+    if model_name == "logreg":
+        return LogisticRegression(max_iter=2000, C=1.0)
+    if model_name == "ridge":
+        return RidgeClassifier(alpha=1.0)
+    if model_name == "svm_linear":
+        return SVC(kernel="linear", C=1.0, probability=True, random_state=0)
+    if model_name == "svm_rbf":
+        return SVC(kernel="rbf", C=1.0, gamma="scale", probability=True, random_state=0)
+    if model_name == "knn":
+        return KNeighborsClassifier(n_neighbors=15)
+    if model_name == "nb":
+        return GaussianNB()
+    if model_name == "dtree":
+        return DecisionTreeClassifier(max_depth=5, random_state=0)
+    if model_name == "rf":
+        return RandomForestClassifier(n_estimators=300, max_depth=6, random_state=0)
+    if model_name == "extratrees":
+        return ExtraTreesClassifier(n_estimators=300, max_depth=6, random_state=0)
+    if model_name == "gbm":
+        return GradientBoostingClassifier(n_estimators=200, max_depth=2, random_state=0)
+    if model_name == "histgbm":
+        return HistGradientBoostingClassifier(max_depth=4, random_state=0)
+    if model_name == "adaboost":
+        return AdaBoostClassifier(n_estimators=200, random_state=0)
+    if model_name == "bagging":
+        return BaggingClassifier(n_estimators=100, random_state=0)
+    if model_name == "mlp":
+        return MLPClassifier(hidden_layer_sizes=(32, 16), max_iter=2000, random_state=0)
+    if model_name == "lda":
+        return LinearDiscriminantAnalysis()
+    raise ValueError(model_name)
+
+
 def make_pipeline(model_name, cat_cols, num_cols):
     pre = ColumnTransformer(
         [
-            ("cat", OneHotEncoder(handle_unknown="ignore"), cat_cols),
+            ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), cat_cols),
             ("num", StandardScaler(), num_cols),
         ]
     )
-    if model_name == "logreg":
-        clf = LogisticRegression(max_iter=2000, C=1.0)
-    elif model_name == "rf":
-        clf = RandomForestClassifier(n_estimators=300, max_depth=6, random_state=0)
-    elif model_name == "gbm":
-        clf = GradientBoostingClassifier(n_estimators=200, max_depth=2, random_state=0)
-    else:
-        raise ValueError(model_name)
-    return Pipeline([("pre", pre), ("clf", clf)])
+    return Pipeline([("pre", pre), ("clf", make_classifier(model_name))])
 
 
 def grouped_auc(data, y, groups, cat_cols, num_cols, n_splits, seed):
     X = data[cat_cols + num_cols]
     gss = GroupShuffleSplit(n_splits=n_splits, test_size=0.25, random_state=seed)
     aucs = []
-    for model_name in ["logreg", "rf", "gbm"]:
+    for model_name in MODEL_NAMES:
         model_aucs = []
         for train_idx, test_idx in gss.split(X, y, groups):
             y_train, y_test = y[train_idx], y[test_idx]
@@ -94,20 +135,23 @@ def grouped_auc(data, y, groups, cat_cols, num_cols, n_splits, seed):
             pipe = make_pipeline(model_name, cat_cols, num_cols)
             pipe.fit(X.iloc[train_idx], y_train)
             try:
-                proba = pipe.predict_proba(X.iloc[test_idx])[:, 1]
+                if hasattr(pipe, "predict_proba"):
+                    proba = pipe.predict_proba(X.iloc[test_idx])[:, 1]
+                else:
+                    proba = pipe.decision_function(X.iloc[test_idx])
                 model_aucs.append(roc_auc_score(y_test, proba))
             except Exception:
                 pass
         aucs.append(np.nanmean(model_aucs) if model_aucs else np.nan)
-    return aucs  # [logreg, rf, gbm]
+    return aucs
 
 
 papers = work.doi.unique().tolist()
 print(f"running leave-one-paper-out jackknife over {len(papers)} papers, "
-      f"{N_SPLITS_LOO} CV repeats per refit")
+      f"{N_SPLITS_LOO} CV repeats per refit, {len(MODEL_NAMES)} model families")
 
 loo_results = {}
-deltas_by_model = {"logreg": [], "rf": [], "gbm": []}
+deltas_by_model = {m: [] for m in MODEL_NAMES}
 for i, held_out in enumerate(papers):
     sub = work[work.doi != held_out].copy()
     y = sub["fully_stable"].values
@@ -117,14 +161,13 @@ for i, held_out in enumerate(papers):
     blind_aucs = grouped_auc(sub, y, groups, CAT_CONDITION, NUM_CONDITION,
                               N_SPLITS_LOO, RNG_SEED)
     deltas = [f - b for f, b in zip(full_aucs, blind_aucs)]
-    for mname, d in zip(["logreg", "rf", "gbm"], deltas):
+    row = {"n_removed": int((work.doi == held_out).sum())}
+    for mname, d in zip(MODEL_NAMES, deltas):
+        row[f"delta_auc_{mname}"] = d
         if not np.isnan(d):
             deltas_by_model[mname].append(d)
-    loo_results[held_out] = {"n_removed": int((work.doi == held_out).sum()),
-                              "delta_auc_logreg": deltas[0], "delta_auc_rf": deltas[1],
-                              "delta_auc_gbm": deltas[2]}
-    if (i + 1) % 10 == 0:
-        print(f"  ...{i+1}/{len(papers)} papers done")
+    loo_results[held_out] = row
+    print(f"  ...{i+1}/{len(papers)} papers done", flush=True)
 
 summary = {}
 for mname, vals in deltas_by_model.items():
@@ -138,7 +181,11 @@ for mname, vals in deltas_by_model.items():
           f"[{arr.min():.3f}, {arr.max():.3f}], mean {arr.mean():.3f}")
 
 out = {"n_papers": len(papers), "n_splits_per_refit": N_SPLITS_LOO,
+       "model_names": MODEL_NAMES,
        "per_paper_results": loo_results, "summary": summary}
-with open("data/ml_classifier_loo_robustness.json", "w") as f:
+with open(
+    "data/finding6_loo_robustness.json",
+    "w",
+) as f:
     json.dump(out, f, indent=2)
-print("wrote data/ml_classifier_loo_robustness.json")
+print("wrote data/finding6_loo_robustness.json")
