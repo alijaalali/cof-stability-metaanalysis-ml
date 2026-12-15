@@ -213,13 +213,13 @@ left_col_cx = lx + 0.6 + col_w / 2
 right_col_cx = lx + 0.6 + col_w + 0.4 + col_w / 2
 y1 = draw_block_top("multivariate model controlling for severity and medium together",
                      left_col_cx, y, col_w, 10, DARK)
-y2 = draw_block_top("grouped, by-paper cross-validated ML classifiers",
+y2 = draw_block_top("logistic regression, random forest and gradient boosting classifiers",
                      right_col_cx, y, col_w, 10, DARK)
 y = min(y1, y2) - 0.3
 divider_h(lx, lw, y)
 y -= 0.35
-y1 = draw_block_top("time-to-failure analysis across families", left_col_cx, y, col_w, 10, DARK)
-y2 = draw_block_top("reporting-precision and funnel-plot checks", right_col_cx, y, col_w, 10, DARK)
+y1 = draw_block_top("time-to-failure (survival) analysis across families", left_col_cx, y, col_w, 10, DARK)
+y2 = draw_block_top("full-medium, dose-response and publication-bias checks", right_col_cx, y, col_w, 10, DARK)
 
 # ---------------- Lower-right card: DISCOVERY ----------------
 rw, rh = 8.6, 7.3

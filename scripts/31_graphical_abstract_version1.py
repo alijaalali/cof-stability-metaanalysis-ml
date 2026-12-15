@@ -186,13 +186,13 @@ divider(xs[1], panel_w, y)
 y -= 0.35
 y = draw_block_top("a multivariate model controlling for test severity and medium together",
                     cx1, y, inner_w, 10.5, DARK) - 0.2
-y = draw_block_top("grouped, by-paper cross-validated machine-learning classifiers",
+y = draw_block_top("logistic regression, random forest, and gradient boosting classifiers",
                     cx1, y, inner_w, 10.5, DARK) - 0.2
-y = draw_block_top("a pooled time-to-reported-failure analysis across linkage families",
+y = draw_block_top("a pooled time-to-reported-failure (survival) analysis across families",
                     cx1, y, inner_w, 10.5, DARK) - 0.25
 divider(xs[1], panel_w, y)
 y -= 0.35
-draw_block_top("plus a reporting-precision and funnel-plot check for the obvious objections",
+draw_block_top("plus robustness checks across all test media, dose-response, and publication bias",
                cx1, y, inner_w, 9.5, DARK, style="italic")
 
 # ---------------- Panel 3: WHAT HOLDS UP ----------------
