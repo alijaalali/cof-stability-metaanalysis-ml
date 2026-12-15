@@ -1,6 +1,6 @@
 """
-Comprehensive predictive-modeling diagnostics for the 15-model classifier benchmark
-(Finding 6): per-record in-sample ("train") and repeated-grouped-CV held-out ("test")
+Comprehensive predictive-modeling diagnostics for the 15-model classifier benchmark:
+per-record in-sample ("train") and repeated-grouped-CV held-out ("test")
 predicted probabilities for every model, design-matrix leverage (hat values) for an
 applicability-domain check, a comprehensive error-metric battery applied to
 (predicted probability, binary label) pairs, a per-linkage-family error breakdown

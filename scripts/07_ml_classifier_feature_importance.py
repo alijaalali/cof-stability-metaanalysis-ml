@@ -17,8 +17,8 @@ Target: fully_stable (1 if binary_stable == 1.0, else 0 -- i.e. "unstable" and
 "partially stable" are both treated as "not fully stable", since the interesting
 predictive question is whether a framework survives a test completely intact).
 Grouping: every split, importance estimate, and reported metric respects paper
-identity (DOI) as the resampling unit, never the individual record -- the same
-source-level-not-row-level discipline used everywhere else in this program.
+identity (DOI) as the resampling unit, never the individual record, since multiple
+records from the same paper are not independent observations.
 """
 import json
 import warnings

@@ -1,9 +1,9 @@
 """
-SI Figure S1: linkage family x severity-tier stability-rate heatmap (acid/base only).
-Unique information: cross-slicing TWO variables at once (family and severity,
-together), which no other figure in the paper shows -- Figure 3 (the multivariate
-forest plot) collapses severity into a covariate rather than displaying it as its own
-axis. Explicitly correlational, small-n cells annotated rather than hidden.
+SI figure: linkage family x severity-tier stability-rate heatmap (acid/base only).
+Cross-slices two variables at once (family and severity, together), complementing
+the multivariate model, which controls for severity as a covariate rather than
+displaying it as its own axis. Explicitly correlational; small-n cells are
+annotated in italics rather than presented with the same confidence as the rest.
 """
 import matplotlib
 matplotlib.use("Agg")
@@ -32,9 +32,9 @@ for i, fam in enumerate(families):
 fig, ax = plt.subplots(figsize=(6.2, 7.2))
 im = ax.imshow(rate, cmap="RdYlGn", vmin=0, vmax=1, aspect="auto")
 ax.set_xticks(range(len(TIERS)))
-ax.set_xticklabels([t.capitalize() for t in TIERS], fontsize=11)
+ax.set_xticklabels([t.capitalize() for t in TIERS], fontsize=13.5)
 ax.set_yticks(range(len(families)))
-ax.set_yticklabels(families, fontsize=10)
+ax.set_yticklabels(families, fontsize=12.5)
 for i in range(len(families)):
     for j in range(len(TIERS)):
         if not np.isnan(rate[i, j]):
@@ -45,12 +45,12 @@ for i in range(len(families)):
                      color=txt_color, fontweight="bold" if not thin else "normal",
                      style="italic" if thin else "normal")
         else:
-            ax.text(j, i, "--", ha="center", va="center", fontsize=9, color="gray")
+            ax.text(j, i, "--", ha="center", va="center", fontsize=10, color="gray")
 
 cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
-cbar.set_label("Mean reported stability\n(0=unstable, 1=stable)", fontsize=9.5)
+cbar.set_label("Mean reported stability\n(0=unstable, 1=stable)", fontsize=12)
 ax.set_title("Stability rate by linkage family × test severity\n"
-              "acid/base only; italic cells rest on ≤2 papers", fontsize=11.5)
+              "acid/base only; italic cells rest on ≤2 papers", fontsize=14)
 fig.tight_layout()
 fig.savefig("figures/figS1_family_severity_heatmap.png", dpi=220, bbox_inches="tight")
 print("wrote figures/figS1_family_severity_heatmap.png")
